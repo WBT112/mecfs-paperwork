@@ -85,8 +85,9 @@ services:
         max-size: "10m"
         max-file: "3"
     networks:
-      - web
-      - nextcloud_proxy
+      web: {}
+      nextcloud_proxy:
+        ipv4_address: 172.21.0.2
     healthcheck:
       test: ["CMD-SHELL", "caddy version >/dev/null 2>&1"]
       interval: 30s
