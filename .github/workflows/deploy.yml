@@ -116,7 +116,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ needs.build-and-push.outputs.deploy_environment }}
     concurrency:
-      group: deploy-${{ github.event_name == 'workflow_dispatch' && inputs.environment || github.ref_name }}
+      group: deploy-shared-vps
       cancel-in-progress: false
     if: >-
       (github.event_name == 'workflow_dispatch') ||
@@ -200,7 +200,7 @@ jobs:
              echo '$DOCKERHUB_TOKEN' | docker login -u '$DOCKERHUB_USERNAME' --password-stdin && \
              docker compose -f compose.deploy.yaml pull && \
              docker compose -f compose.deploy.yaml up -d && \
-             docker image prune -af --filter 'until=168h'"
+             docker compose -f compose.deploy.yaml exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile"
 
       - name: Post-deploy health check
         env:
