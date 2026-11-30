@@ -27,7 +27,7 @@ staging.mecfs-paperwork.de {
 }
 
 # Nextcloud (independent Docker Compose project)
-cloud.mecfs-paperwork.de {
+cloud.me-in-thueringen.de {
   header X-Robots-Tag "noindex, nofollow"
   reverse_proxy nextcloud-aio-apache:11000
 }
