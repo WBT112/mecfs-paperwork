@@ -3,6 +3,8 @@ name: Docker smoke test
 on:
   push:
     branches: [main, staging]
+  pull_request:
+    branches: [main, staging]
   workflow_dispatch:
 
 permissions:
@@ -10,6 +12,7 @@ permissions:
 
 jobs:
   docker-smoke:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -57,6 +60,9 @@ jobs:
         if: steps.check-secrets.outputs.available == 'true'
         run: docker build --pull -t mecfs-paperwork .
 
+      - name: Smoke test actual deployment configuration
+        run: bash tools/deployment-smoke.sh mecfs-paperwork
+
       - name: Run container
         if: steps.check-secrets.outputs.available == 'true'
         run: |
@@ -92,6 +98,7 @@ jobs:
         run: docker stop mecfs-paperwork
 
   docker-compose-smoke:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
