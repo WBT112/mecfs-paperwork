@@ -10,7 +10,6 @@ services:
     tmpfs:
       - /tmp
       - /run/nginx:uid=65532,gid=65532,mode=0755
-      - /var/run:uid=65532,gid=65532,mode=0755
       - /var/cache/nginx:uid=65532,gid=65532,mode=0755
       - /var/cache/nginx/client_temp:uid=65532,gid=65532,mode=0755
       - /var/log/nginx:uid=65532,gid=65532,mode=0755
@@ -39,7 +38,6 @@ services:
     tmpfs:
       - /tmp
       - /run/nginx:uid=65532,gid=65532,mode=0755
-      - /var/run:uid=65532,gid=65532,mode=0755
       - /var/cache/nginx:uid=65532,gid=65532,mode=0755
       - /var/cache/nginx/client_temp:uid=65532,gid=65532,mode=0755
       - /var/log/nginx:uid=65532,gid=65532,mode=0755
