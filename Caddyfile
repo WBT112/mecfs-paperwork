@@ -25,3 +25,9 @@ staging.mecfs-paperwork.de {
   }
   reverse_proxy web-staging:8080
 }
+
+# Nextcloud (independent Docker Compose project)
+cloud.mecfs-paperwork.de {
+  header X-Robots-Tag "noindex, nofollow"
+  reverse_proxy nextcloud-aio-apache:11000
+}
