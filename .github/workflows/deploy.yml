@@ -87,12 +87,13 @@ jobs:
         id: build_meta
         run: echo "date=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> $GITHUB_OUTPUT
 
-      - name: Build and push Docker image
+      - name: Build candidate Docker image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           pull: true
-          push: true
+          push: false
+          load: true
           tags: |
             wbt112/mecfs-paperwork:${{ steps.config.outputs.tag_env }}
             wbt112/mecfs-paperwork:${{ steps.config.outputs.tag_env }}-${{ steps.sha.outputs.short }}
@@ -107,8 +108,19 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Image digest
-        run: echo "Image pushed successfully with tags ${{ steps.config.outputs.tag_env }} and ${{ steps.config.outputs.tag_env }}-${{ steps.sha.outputs.short }}"
+      - name: Smoke test actual deployment configuration
+        env:
+          CANDIDATE_IMAGE: wbt112/mecfs-paperwork:${{ steps.config.outputs.tag_env }}-${{ steps.sha.outputs.short }}
+        run: bash tools/deployment-smoke.sh "$CANDIDATE_IMAGE"
+
+      - name: Push tested Docker image
+        env:
+          CANDIDATE_IMAGE: wbt112/mecfs-paperwork:${{ steps.config.outputs.tag_env }}-${{ steps.sha.outputs.short }}
+          ENVIRONMENT_IMAGE: wbt112/mecfs-paperwork:${{ steps.config.outputs.tag_env }}
+        run: |
+          set -euo pipefail
+          docker push "$CANDIDATE_IMAGE"
+          docker push "$ENVIRONMENT_IMAGE"
 
   deploy:
     name: Deploy to Server
