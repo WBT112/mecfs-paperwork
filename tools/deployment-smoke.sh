@@ -21,6 +21,10 @@ services:
     image: ${SMOKE_IMAGE:?}
     ports:
       - "127.0.0.1:18081:8080"
+  caddy:
+    # Exercise the actual service networking without requesting public TLS certs.
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["exec sleep 300"]
 YAML
 
 compose=(docker compose -p paperwork-deploy-smoke -f compose.deploy.yaml -f "$override")
@@ -41,7 +45,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-docker network create nextcloud_proxy
+docker network create --subnet 172.21.0.0/16 --gateway 172.21.0.1 --ip-range 172.21.128.0/17 nextcloud_proxy
 network_created=true
 "${compose[@]}" config --quiet
 "${compose[@]}" up -d --no-deps --pull never web-prod web-staging
@@ -61,8 +65,13 @@ for port in 18080 18081; do
   done
 done
 
-# Validate the actual shared proxy config, without requesting public TLS certs.
-"${compose[@]}" run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+# Start and recreate the actual Caddy service; verify the reserved IP each time.
+for attempt in 1 2; do
+  "${compose[@]}" up -d --no-deps --force-recreate caddy
+  id="$("${compose[@]}" ps -q caddy)"
+  [[ "$(docker inspect --format '{{(index .NetworkSettings.Networks "nextcloud_proxy").IPAddress}}' "$id")" == 172.21.0.2 ]]
+done
+"${compose[@]}" exec -T caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
 # A successful request alone must not hide a restart loop.
 for service in web-prod web-staging; do
