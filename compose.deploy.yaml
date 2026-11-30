@@ -88,6 +88,7 @@ services:
         max-file: "3"
     networks:
       - web
+      - nextcloud_proxy
     healthcheck:
       test: ["CMD-SHELL", "caddy version >/dev/null 2>&1"]
       interval: 30s
@@ -96,6 +97,9 @@ services:
       start_period: 10s
 
 networks:
+  nextcloud_proxy:
+    external: true
+    name: nextcloud_proxy
   web:
     name: mecfs-paperwork_web
     driver: bridge
