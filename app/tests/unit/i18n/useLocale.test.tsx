@@ -58,6 +58,17 @@ describe('useLocale hook', () => {
     expect(getLatest()?.locale).toBe(fallbackLocale);
   });
 
+  it('normalizes an unsupported raw language to the UI default', () => {
+    const language = i18n.language;
+    try {
+      i18n.language = 'fr';
+      const { getLatest } = renderLocaleHook();
+      expect(getLatest()?.locale).toBe(defaultLocale);
+    } finally {
+      i18n.language = language;
+    }
+  });
+
   it('updates locale when i18n emits languageChanged', async () => {
     await act(async () => {
       await i18n.changeLanguage('en');

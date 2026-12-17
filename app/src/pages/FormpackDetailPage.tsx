@@ -961,7 +961,7 @@ export default function FormpackDetailPage() {
           if (packResult !== key) {
             return packResult;
           }
-          return t(key, options ?? {});
+          return t(key, { ...options });
         },
       }),
     [manifest?.id, namespace, t],
