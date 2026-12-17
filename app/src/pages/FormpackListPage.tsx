@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '../i18n/useLocale';
@@ -19,7 +19,12 @@ import { useFormpackCatalog } from './formpack-list/useFormpackCatalog';
  * @returns The help-offer overview page.
  */
 export default function FormpackListPage() {
-  const { t } = useTranslation();
+  const { t: translate } = useTranslation();
+  const t = useCallback(
+    (key: string, options?: Record<string, unknown>) =>
+      translate(key, options ?? {}),
+    [translate],
+  );
   const { locale } = useLocale();
   const [query, setQuery] = useState('');
   const { manifests, isLoading, errorMessage, isI18nReady } =

@@ -246,6 +246,10 @@ const renderFormContent = ({
  */
 export default function FormpackDetailPage() {
   const { t, i18n } = useTranslation();
+  const translateText = useCallback(
+    (key: string, options?: Record<string, unknown>) => t(key, options ?? {}),
+    [t],
+  );
   const { confirmationDialog, requestConfirmation } = useConfirmationDialog();
   const { locale, setLocale } = useLocale();
   const { id } = useParams();
@@ -462,8 +466,8 @@ export default function FormpackDetailPage() {
     if (!uiSchema) {
       return null;
     }
-    const translate = ((key: string, options?: Record<string, unknown>) =>
-      t(key, { ...options, lng: activeLanguage })) as typeof t;
+    const translate = (key: string, options?: Record<string, unknown>) =>
+      t(key, { ...options, lng: activeLanguage });
     return translateUiSchema(uiSchema, translate, namespace);
   }, [activeLanguage, namespace, t, uiSchema]);
   const normalizedUiSchema = useMemo(
@@ -623,7 +627,7 @@ export default function FormpackDetailPage() {
     setFormData,
     setPendingFormFocus,
     storageBlocked,
-    t,
+    t: translateText,
     title,
     updateActiveRecord,
   });
@@ -656,7 +660,7 @@ export default function FormpackDetailPage() {
     schema,
     setFormData,
     setLocale,
-    t,
+    t: translateText,
     title,
   });
   const {
@@ -693,7 +697,7 @@ export default function FormpackDetailPage() {
       conditionalUiSchema ?? normalizedUiSchema ?? translatedUiSchema,
     schema,
     snapshots,
-    t,
+    t: translateText,
   });
   const formpackVersionDisplay =
     formpackMeta?.versionOrHash ??
@@ -800,7 +804,7 @@ export default function FormpackDetailPage() {
       requestConfirmation,
       setFormData,
       setPendingFormFocus,
-      t,
+      t: translateText,
       updateActiveRecord,
     });
   const formContext = useMemo<
@@ -957,7 +961,7 @@ export default function FormpackDetailPage() {
           if (packResult !== key) {
             return packResult;
           }
-          return t(key, options);
+          return t(key, options ?? {});
         },
       }),
     [manifest?.id, namespace, t],

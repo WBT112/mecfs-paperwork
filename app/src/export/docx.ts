@@ -847,8 +847,8 @@ export const mapDocumentDataToTemplate = async (
     resolveDisplayValue(value, {
       t: (key, i18nOptions) =>
         key.startsWith('common.')
-          ? i18n.getFixedT(locale, 'app')(key, i18nOptions)
-          : i18n.getFixedT(locale, `formpack:${formpackId}`)(key, i18nOptions),
+          ? i18n.getFixedT(locale, 'app')(key, i18nOptions ?? {})
+          : i18n.getFixedT(locale, `formpack:${formpackId}`)(key, i18nOptions ?? {}),
       namespace: 'app',
       formpackId,
       fieldPath,
