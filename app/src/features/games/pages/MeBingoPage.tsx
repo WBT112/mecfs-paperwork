@@ -17,6 +17,8 @@ const TOTAL_BOARD_CELLS = ME_BINGO_BOARD_SIZE * ME_BINGO_BOARD_SIZE;
  */
 export default function MeBingoPage() {
   const { t } = useTranslation();
+  const translate = (key: string, options?: Record<string, unknown>) =>
+    t(key, options ?? {});
   const { locale } = useLocale();
   const {
     game,
@@ -67,7 +69,7 @@ export default function MeBingoPage() {
             title={t('games.meBingo.stats.title')}
             stats={stats}
             statusLabel={t(`games.meBingo.status.${stats.lastStatus}`)}
-            t={t}
+            t={translate}
           />
         </div>
       ) : (
@@ -78,7 +80,7 @@ export default function MeBingoPage() {
           onDrawNewCard={drawNewCard}
           onResetGame={resetGame}
           onToggleCell={toggleCell}
-          t={t}
+          t={translate}
         />
       )}
     </section>

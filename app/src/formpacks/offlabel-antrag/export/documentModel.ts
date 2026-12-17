@@ -176,8 +176,10 @@ const PART2_LIABILITY_LEGACY_HEADING =
   'Haftungsausschluss (vom Patienten zu unterzeichnen)';
 const GREETING_LINES = new Set(['Mit freundlichen Grüßen', 'Kind regards']);
 
-const getT = (locale: SupportedLocale): I18nT =>
-  i18n.getFixedT(locale, 'formpack:offlabel-antrag');
+const getT = (locale: SupportedLocale): I18nT => {
+  const t = i18n.getFixedT(locale, 'formpack:offlabel-antrag');
+  return (key, options) => t(key, { ...options });
+};
 
 const toSupportedLocale = (value: unknown): SupportedLocale =>
   value === 'en' ? 'en' : 'de';
