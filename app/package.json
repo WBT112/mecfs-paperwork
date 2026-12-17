@@ -140,6 +140,9 @@
     "smol-toml": "^1.8.0",
     "source-map": "npm:source-map-js@1.2.2",
     "sourcemap-codec": "npm:@jridgewell/sourcemap-codec@^1.5.5",
+    "workbox-build": {
+      "glob": "14.0.9"
+    },
     "ws": "^8.21.0",
     "yaml": "^2.8.3"
   }
