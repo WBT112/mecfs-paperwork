@@ -1,5 +1,9 @@
-import type { TFunction } from 'i18next';
 import type { UiSchema } from '@rjsf/utils';
+
+type SchemaTranslate = (
+  key: string,
+  options: { ns?: string; defaultValue: string },
+) => string;
 
 const TRANSLATION_PREFIX = 't:';
 const TRANSLATABLE_KEYS = new Set([
@@ -28,7 +32,7 @@ const looksLikeTranslationKey = (value: string): boolean => {
 
 const translateUiSchemaString = (
   value: string,
-  t: TFunction,
+  t: SchemaTranslate,
   namespace?: string,
 ): string => {
   const key = value.startsWith(TRANSLATION_PREFIX)
@@ -44,7 +48,7 @@ const translateUiSchemaString = (
 
 const translateTranslatableValue = (
   entry: unknown,
-  t: TFunction,
+  t: SchemaTranslate,
   namespace?: string,
 ): unknown => {
   if (typeof entry === 'string') {
@@ -62,7 +66,7 @@ const translateTranslatableValue = (
 
 const translateUiSchemaNode = (
   value: unknown,
-  t: TFunction,
+  t: SchemaTranslate,
   namespace?: string,
 ): unknown => {
   if (Array.isArray(value)) {
@@ -89,6 +93,6 @@ const translateUiSchemaNode = (
  */
 export const translateUiSchema = (
   uiSchema: UiSchema,
-  t: TFunction,
+  t: SchemaTranslate,
   namespace?: string,
 ): UiSchema => translateUiSchemaNode(uiSchema, t, namespace) as UiSchema;

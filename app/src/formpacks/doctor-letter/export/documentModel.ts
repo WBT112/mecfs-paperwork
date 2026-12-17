@@ -55,7 +55,7 @@ const buildRow = (label: string, value: string | null | undefined) => {
 };
 
 const buildSectionLabels = <Field extends string>(
-  t: (key: string, options?: { defaultValue?: string }) => string,
+  t: (key: string, options: { defaultValue: string }) => string,
   baseKey: string,
   fields: readonly Field[],
 ): Record<Field, string> =>
