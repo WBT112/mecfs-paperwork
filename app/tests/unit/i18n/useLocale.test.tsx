@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 import i18n from '../../../src/i18n';
 import { useLocale } from '../../../src/i18n/useLocale';
-import { defaultLocale } from '../../../src/i18n/locale';
+import { defaultLocale, fallbackLocale } from '../../../src/i18n/locale';
 
 const renderLocaleHook = () => {
   let latest: ReturnType<typeof useLocale> | null = null;
@@ -48,13 +48,25 @@ describe('useLocale hook', () => {
     expect(getLatest()?.locale).toBe('en');
   });
 
-  it('falls back to default locale when i18n.language unsupported', async () => {
+  it('uses the configured fallback when i18next resolves an unsupported language', async () => {
     await act(async () => {
       await i18n.changeLanguage('fr');
     });
     const { getLatest } = renderLocaleHook();
     await act(async () => Promise.resolve());
-    expect(getLatest()?.locale).toBe(defaultLocale);
+    expect(i18n.language).toBe(fallbackLocale);
+    expect(getLatest()?.locale).toBe(fallbackLocale);
+  });
+
+  it('normalizes an unsupported raw language to the UI default', () => {
+    const language = i18n.language;
+    try {
+      i18n.language = 'fr';
+      const { getLatest } = renderLocaleHook();
+      expect(getLatest()?.locale).toBe(defaultLocale);
+    } finally {
+      i18n.language = language;
+    }
   });
 
   it('updates locale when i18n emits languageChanged', async () => {
@@ -65,7 +77,7 @@ describe('useLocale hook', () => {
     await act(async () => Promise.resolve());
 
     await act(async () => {
-      await i18n.changeLanguage('fr');
+      await i18n.changeLanguage(defaultLocale);
     });
 
     expect(getLatest()?.locale).toBe(defaultLocale);
