@@ -95,7 +95,10 @@ jobs:
 
       - name: Stop container
         if: always() && steps.check-secrets.outputs.available == 'true'
-        run: docker stop mecfs-paperwork
+        run: |
+          if docker container inspect mecfs-paperwork >/dev/null 2>&1; then
+            docker stop mecfs-paperwork
+          fi
 
   docker-compose-smoke:
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
