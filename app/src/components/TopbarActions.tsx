@@ -1,4 +1,4 @@
-import React, {
+import {
   memo,
   useCallback,
   useEffect,
@@ -6,6 +6,7 @@ import React, {
   useMemo,
   useRef,
   useState,
+  type FocusEvent,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
@@ -140,7 +141,7 @@ export default memo(function TopbarActions() {
   });
 
   const handleFocusInput = useCallback(
-    (event: React.FocusEvent<HTMLInputElement>) => {
+    (event: FocusEvent<HTMLInputElement>) => {
       event.target.select();
     },
     [],

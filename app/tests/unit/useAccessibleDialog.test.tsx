@@ -302,22 +302,31 @@ describe('useAccessibleDialog', () => {
     }
   });
 
-  it('uses first element when Array.at fallback is unavailable', async () => {
+  it('uses the first element when the last focusable lookup fails', async () => {
     const onClose = vi.fn();
-    const atSpy = vi.spyOn(Array.prototype, 'at').mockReturnValue(undefined);
+    const { getByTestId } = render(<DialogHarness isOpen onClose={onClose} />);
+    await flushOpenTimer();
+
+    const first = getByTestId('first');
+    getByTestId('outside').focus();
+
+    // Only simulate the app's lookup; jsdom also relies on Array.at for focus.
+    const originalAt: (this: unknown[], index: number) => unknown =
+      Array.prototype.at;
+    const atSpy = vi.spyOn(Array.prototype, 'at').mockImplementation(function (
+      this: unknown[],
+      index: number,
+    ) {
+      return index === -1 && this[0] === first
+        ? undefined
+        : originalAt.call(this, index);
+    });
 
     try {
-      const { getByTestId } = render(
-        <DialogHarness isOpen onClose={onClose} />,
-      );
-      await flushOpenTimer();
-
-      const outside = getByTestId('outside');
-      outside.focus();
       const shiftTabEvent = dispatchKey('Tab', true);
 
       expect(shiftTabEvent.defaultPrevented).toBe(true);
-      expect(getByTestId('first')).toHaveFocus();
+      expect(first).toHaveFocus();
     } finally {
       atSpy.mockRestore();
     }
