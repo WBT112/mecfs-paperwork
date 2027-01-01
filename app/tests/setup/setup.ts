@@ -7,7 +7,7 @@ declare module 'vitest' {
   interface Matchers<
     R extends void | Promise<void> = void | Promise<void>,
     T = unknown,
-  > extends matchers.TestingLibraryMatchers<unknown, R> {}
+  > extends matchers.TestingLibraryMatchers<T, R> {}
 }
 
 expect.extend(matchers);
