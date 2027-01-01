@@ -9,9 +9,20 @@ const EXAMPLE_URL = 'https://example.com';
 
 describe('MarkdownRenderer', () => {
   it('renders simple markdown correctly', () => {
-    render(<MarkdownRenderer content="# Hello" />);
+    const { container } = render(<MarkdownRenderer content="# Hello" />);
     const heading = screen.getByRole('heading', { level: 1 });
     expect(heading).toHaveTextContent('Hello');
+    expect(container.firstElementChild).toBe(heading);
+  });
+
+  it('preserves the optional markdown wrapper class', () => {
+    const { container } = render(
+      <MarkdownRenderer content="# Hello" className="markdown-content" />,
+    );
+    expect(container.firstElementChild).toHaveClass('markdown-content');
+    expect(container.firstElementChild).toContainElement(
+      screen.getByRole('heading', { level: 1 }),
+    );
   });
 
   it('renders safe links with correct attributes', () => {

@@ -77,11 +77,12 @@ jobs:
         if: steps.check-secrets.outputs.available == 'true'
         run: docker build --pull -t mecfs-paperwork:${{ github.sha }} .
 
+      # Grype 0.110 uses Syft 1.42, which supports CycloneDX through 1.6.
       - name: Generate workspace SBOM (CycloneDX)
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: .
-          format: cyclonedx-json
+          format: cyclonedx-json@1.6
           output-file: sbom.workspace.cdx.json
           upload-artifact: false
 
@@ -98,7 +99,7 @@ jobs:
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           image: mecfs-paperwork:${{ github.sha }}
-          format: cyclonedx-json
+          format: cyclonedx-json@1.6
           output-file: sbom.image.cdx.json
           upload-artifact: false
 
