@@ -31,7 +31,7 @@ jobs:
         # (Cite below)
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -55,6 +55,6 @@ jobs:
             --coverage.reporter=html
 
       - name: SonarCloud Scan
-        uses: SonarSource/sonarqube-scan-action@7006c4492b2e0ee0f816d36501671557c97f5995 # v7
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v7
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
