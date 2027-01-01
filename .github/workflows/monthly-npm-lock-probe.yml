@@ -1,0 +1,47 @@
+name: Monthly npm lock verification (temporary)
+on:
+  push:
+    branches:
+      - maintenance/monthly-npm-lock-probe-20270101
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+      - name: Resolve lockfiles with normal peer checking
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          (cd app && npm install --package-lock-only --ignore-scripts --no-audit --no-fund)
+          node -e 'for(const p of ["package-lock.json","app/package-lock.json"]){const l=require("./"+p);const v=l.packages["node_modules/vite"].version;if(!/^8\\.4\\.([6-9]|[1-9][0-9]+)$/.test(v)&&!/^8\\.([5-9]|[1-9][0-9]+)\\./.test(v))throw Error(p+" Vite downgrade: "+v);console.log(p+" Vite "+v)}'
+      - name: Emit exact package-lock changes for review
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs');
+          const cp=require('node:child_process');
+          for (const path of ['package-lock.json','app/package-lock.json']) {
+            const before=JSON.parse(cp.execFileSync('git',['show','HEAD:'+path],{maxBuffer:20*1024*1024,encoding:'utf8'}));
+            const after=JSON.parse(fs.readFileSync(path,'utf8'));
+            for(const k of new Set([...Object.keys(before.packages),...Object.keys(after.packages)])) {
+              if(JSON.stringify(before.packages[k])!==JSON.stringify(after.packages[k])) {
+                console.log('LOCKDELTA '+JSON.stringify({path,key:k,value:after.packages[k]??null}));
+              }
+            }
+            const {packages,...meta}=after;
+            console.log('LOCKMETA '+JSON.stringify({path,meta,keys:Object.keys(packages)}));
+          }
+          NODE
+      - name: Validate lockfile installation (no lifecycle scripts)
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          (cd app && npm ci --ignore-scripts --no-audit --no-fund)
