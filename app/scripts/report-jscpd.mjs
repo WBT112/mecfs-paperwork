@@ -7,7 +7,7 @@ const args = [
   '--no-install',
   'jscpd',
   '--format',
-  'typescript,tsx,javascript,jsx,css,json,markdown',
+  'ts,tsx,js,jsx,css,json,md',
   '--min-lines',
   '8',
   '--min-tokens',
