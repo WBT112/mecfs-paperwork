@@ -1,11 +1,11 @@
-import React, { memo, useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useMemo, useState, type ReactNode } from 'react';
 
 type CollapsibleSectionProps = {
   id: string;
   title: string;
   defaultOpen?: boolean;
   className?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 };
 
 export default memo(function CollapsibleSection(

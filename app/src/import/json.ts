@@ -209,7 +209,7 @@ const makeLenientSchema = (schema: RJSFSchema, depth = 0): RJSFSchema => {
 
   if (Array.isArray(lenient.items)) {
     lenient.items = lenient.items.map((entry) =>
-      makeLenientSubschema(entry as OptionalRjsfSchema, depth),
+      makeLenientSubschema(entry, depth),
     ) as unknown as RJSFSchema['items'];
   } else {
     lenient.items = makeLenientSubschema(lenient.items, depth);

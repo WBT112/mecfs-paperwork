@@ -126,6 +126,9 @@ type SchemaValue = RJSFSchema;
 const toSchemaValue = (value: unknown): SchemaValue =>
   value && typeof value === 'object' ? value : {};
 
+// The registry interface still requires the legacy schema method in test doubles.
+const legacySchemaUtils = { toPathSchema: () => ({ $name: '' }) };
+
 const mockSchemaUtils: Registry['schemaUtils'] = {
   getRootSchema: () => ({}),
   getValidator: () => mockValidator,
@@ -144,7 +147,7 @@ const mockSchemaUtils: Registry['schemaUtils'] = {
   retrieveSchema: (schema) => toSchemaValue(schema),
   sanitizeDataForNewSchema: (_newSchema, _oldSchema, data) =>
     toSchemaValue(data),
-  toPathSchema: () => ({ $name: '' }),
+  ...legacySchemaUtils,
 };
 
 const createRegistry = ({

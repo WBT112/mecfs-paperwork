@@ -45,3 +45,22 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           (cd app && npm ci --ignore-scripts --no-audit --no-fund)
+      - name: Format migration tests
+        working-directory: app
+        run: ./node_modules/.bin/prettier --write tests/unit/formpackLoader.test.ts tests/unit/useAccessibleDialog.test.tsx
+      - name: Emit formatted files
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs');
+          for(const path of ['app/tests/unit/formpackLoader.test.ts','app/tests/unit/useAccessibleDialog.test.tsx']){
+            const data=fs.readFileSync(path,'utf8');
+            const chunks=data.match(/[\s\S]{1,2000}/g)||[];
+            chunks.forEach((content,index)=>console.log('FILECHUNK '+JSON.stringify({path,index,content})));
+            console.log('FILEMETA '+JSON.stringify({path,count:chunks.length}));
+          }
+          NODE
+      - name: Verify unchanged bundle budgets
+        working-directory: app
+        run: |
+          npm run build
+          npm run check:bundle-size

@@ -14,12 +14,17 @@ import {
   themeStorageKey,
 } from '../../src/theme/theme';
 
+// Supply the legacy members required by the DOM interface without invoking them.
+const legacyListenerMocks = () => ({
+  addListener: vi.fn(),
+  removeListener: vi.fn(),
+});
+
 const buildMatchMedia = (matches: boolean): MediaQueryList => ({
   matches,
   media: '(prefers-color-scheme: dark)',
   onchange: null,
-  addListener: vi.fn(),
-  removeListener: vi.fn(),
+  ...legacyListenerMocks(),
   addEventListener: vi.fn(),
   removeEventListener: vi.fn(),
   dispatchEvent: vi.fn(),

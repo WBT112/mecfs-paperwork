@@ -175,7 +175,7 @@ const resolveSelectWidgetValue = (
   optionsEmptyValue: unknown,
 ): unknown =>
   enumOptionsValueForIndex(
-    getSelectValue(event as ChangeEvent<HTMLSelectElement>, multiple),
+    getSelectValue(event, multiple),
     enumOptions,
     optionsEmptyValue,
   ) as unknown;
