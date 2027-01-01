@@ -33,7 +33,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
 
@@ -78,7 +78,7 @@ jobs:
         run: docker build --pull -t mecfs-paperwork:${{ github.sha }} .
 
       - name: Generate workspace SBOM (CycloneDX)
-        uses: anchore/sbom-action@7ccf588e3cf3cc2611714c2eeae48550fbc17552 # v0.15.11
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: .
           format: cyclonedx-json
@@ -86,7 +86,7 @@ jobs:
           upload-artifact: false
 
       - name: Generate workspace SBOM (SPDX)
-        uses: anchore/sbom-action@7ccf588e3cf3cc2611714c2eeae48550fbc17552 # v0.15.11
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: .
           format: spdx-json
@@ -95,7 +95,7 @@ jobs:
 
       - name: Generate image SBOM (CycloneDX)
         if: steps.check-secrets.outputs.available == 'true'
-        uses: anchore/sbom-action@7ccf588e3cf3cc2611714c2eeae48550fbc17552 # v0.15.11
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           image: mecfs-paperwork:${{ github.sha }}
           format: cyclonedx-json
@@ -104,7 +104,7 @@ jobs:
 
       - name: Generate image SBOM (SPDX)
         if: steps.check-secrets.outputs.available == 'true'
-        uses: anchore/sbom-action@7ccf588e3cf3cc2611714c2eeae48550fbc17552 # v0.15.11
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           image: mecfs-paperwork:${{ github.sha }}
           format: spdx-json
