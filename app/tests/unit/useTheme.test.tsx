@@ -8,6 +8,16 @@ type MockMediaQueryList = MediaQueryList & {
   triggerChange: (matches: boolean) => void;
 };
 
+type LegacyMediaListener = (
+  callback: ((event: MediaQueryListEvent) => void) | null,
+) => void;
+
+// Model missing legacy APIs in both modern and onchange-only test doubles.
+const unavailableLegacyListeners = {
+  addListener: undefined as unknown as LegacyMediaListener,
+  removeListener: undefined as unknown as LegacyMediaListener,
+};
+
 const createMediaQueryList = (matches: boolean): MockMediaQueryList => {
   let currentMatches = matches;
   let listener: ((event: MediaQueryListEvent) => void) | null = null;
@@ -30,8 +40,7 @@ const createMediaQueryList = (matches: boolean): MockMediaQueryList => {
         }
       },
     ),
-    addListener: undefined as unknown as MediaQueryList['addListener'],
-    removeListener: undefined as unknown as MediaQueryList['removeListener'],
+    ...unavailableLegacyListeners,
     dispatchEvent: vi.fn(),
     triggerChange: (nextMatches: boolean) => {
       currentMatches = nextMatches;
@@ -59,8 +68,7 @@ const createLegacyMediaQueryList = (matches: boolean): MockMediaQueryList => {
       undefined as unknown as MediaQueryList['addEventListener'],
     removeEventListener:
       undefined as unknown as MediaQueryList['removeEventListener'],
-    addListener: undefined as unknown as MediaQueryList['addListener'],
-    removeListener: undefined as unknown as MediaQueryList['removeListener'],
+    ...unavailableLegacyListeners,
     dispatchEvent: vi.fn(),
     triggerChange: (nextMatches: boolean) => {
       currentMatches = nextMatches;

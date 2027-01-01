@@ -11,7 +11,7 @@ interface InfoBoxProps {
  * InfoBox component renders a callout/hint message.
  * Used for maintainer-controlled informational messages in forms.
  */
-export const InfoBox = memo(function InfoBox({
+export const InfoBox = memo(function InfoBoxView({
   message,
   className = '',
   format = 'text',

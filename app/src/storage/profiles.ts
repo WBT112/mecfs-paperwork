@@ -76,7 +76,7 @@ export const upsertProfile = async (
 
   await db.put('profiles', {
     ...entry,
-    data: await encryptStorageData(merged as Record<string, unknown>),
+    data: await encryptStorageData(merged),
   } as ProfileEntry);
   return entry;
 };
