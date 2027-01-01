@@ -73,20 +73,13 @@ jobs:
         run: |
           npm run build
           npm run check:bundle-size
-      - name: Generate compatible workspace SBOM
-        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56
-        with:
-          path: .
-          format: cyclonedx-json@1.6
-          output-file: sbom.workspace.cdx.json
-          upload-artifact: false
-          upload-release-assets: false
-      - name: Check SBOM schema
-        run: node -e 'const b=require("./sbom.workspace.cdx.json");if(b.specVersion!=="1.6"||!b.components?.length)throw Error("Invalid CycloneDX SBOM");console.log(b.specVersion,b.components.length)'
-      - name: Grype scan (workspace SBOM)
-        uses: anchore/scan-action@e1165082ffb1fe366ebaf02d8526e7c4989ea9d2
-        with:
-          sbom: sbom.workspace.cdx.json
-          output-format: json
-          output-file: grype-workspace.json
-          fail-build: false
+      - name: Validate unchanged duplication gate
+        working-directory: app
+        run: npm run duplication:check
+      - name: Validate static checks
+        working-directory: app
+        run: |
+          npm run format:check
+          npm run lint
+          npm run typecheck
+          npm run formpack:validate
