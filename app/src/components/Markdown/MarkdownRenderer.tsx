@@ -52,16 +52,15 @@ const MARKDOWN_COMPONENTS = {
   },
 };
 
-const MarkdownRenderer = memo(function MarkdownRenderer({
+const MarkdownRenderer = memo(function MarkdownRendererView({
   content,
   className,
 }: MarkdownRendererProps) {
   // NOTE: Support explicit <br> inputs without enabling raw HTML rendering.
   const normalizedContent = content.replaceAll(BR_TAG_PATTERN, '  \n');
 
-  return (
+  const markdown = (
     <ReactMarkdown
-      className={className}
       skipHtml
       allowedElements={ALLOWED_ELEMENTS}
       components={MARKDOWN_COMPONENTS}
@@ -69,6 +68,9 @@ const MarkdownRenderer = memo(function MarkdownRenderer({
       {normalizedContent}
     </ReactMarkdown>
   );
+
+  // ReactMarkdown 10 no longer provides its optional class-name wrapper.
+  return className ? <div className={className}>{markdown}</div> : markdown;
 });
 
 export default MarkdownRenderer;

@@ -76,12 +76,7 @@ describe('parseManifest', () => {
 
   it('throws when locales are missing or unsupported', () => {
     const missingLocales = { ...validPayload, locales: undefined };
-    expect(() =>
-      parseManifest(
-        missingLocales as FormpackManifestPayload,
-        TEST_FORMPACK_ID,
-      ),
-    ).toThrow(
+    expect(() => parseManifest(missingLocales, TEST_FORMPACK_ID)).toThrow(
       new FormpackLoaderError(
         'invalid',
         'The formpack manifest must declare supported locales.',
@@ -89,12 +84,7 @@ describe('parseManifest', () => {
     );
 
     const unsupportedLocales = { ...validPayload, locales: ['fr'] };
-    expect(() =>
-      parseManifest(
-        unsupportedLocales as FormpackManifestPayload,
-        TEST_FORMPACK_ID,
-      ),
-    ).toThrow(
+    expect(() => parseManifest(unsupportedLocales, TEST_FORMPACK_ID)).toThrow(
       new FormpackLoaderError(
         'unsupported',
         'The formpack manifest declares an unsupported locale.',
@@ -127,12 +117,7 @@ describe('parseManifest', () => {
 
   it('throws when exports are missing or unsupported', () => {
     const missingExports = { ...validPayload, exports: undefined };
-    expect(() =>
-      parseManifest(
-        missingExports as FormpackManifestPayload,
-        TEST_FORMPACK_ID,
-      ),
-    ).toThrow(
+    expect(() => parseManifest(missingExports, TEST_FORMPACK_ID)).toThrow(
       new FormpackLoaderError(
         'invalid',
         'The formpack manifest must declare export formats.',
@@ -140,12 +125,7 @@ describe('parseManifest', () => {
     );
 
     const unsupportedExports = { ...validPayload, exports: ['xml'] };
-    expect(() =>
-      parseManifest(
-        unsupportedExports as FormpackManifestPayload,
-        TEST_FORMPACK_ID,
-      ),
-    ).toThrow(
+    expect(() => parseManifest(unsupportedExports, TEST_FORMPACK_ID)).toThrow(
       new FormpackLoaderError(
         'unsupported',
         'The formpack manifest declares an unsupported export type.',
@@ -155,9 +135,7 @@ describe('parseManifest', () => {
 
   it('throws when visibility is invalid', () => {
     const payload = { ...validPayload, visibility: 'hidden' };
-    expect(() =>
-      parseManifest(payload as FormpackManifestPayload, TEST_FORMPACK_ID),
-    ).toThrow(
+    expect(() => parseManifest(payload, TEST_FORMPACK_ID)).toThrow(
       new FormpackLoaderError(
         'invalid',
         'The formpack manifest declares an unsupported visibility.',
@@ -171,9 +149,7 @@ describe('parseManifest', () => {
       exports: ['docx'],
       docx: { templates: { a4: 123 }, mapping: DOCX_MAPPING_PATH },
     };
-    expect(() =>
-      parseManifest(payload as FormpackManifestPayload, TEST_FORMPACK_ID),
-    ).toThrow(new FormpackLoaderError('invalid', DOCX_ASSETS_ERROR_MESSAGE));
+    expect(() => parseManifest(payload, TEST_FORMPACK_ID)).toThrow(new FormpackLoaderError('invalid', DOCX_ASSETS_ERROR_MESSAGE));
   });
 
   it('accepts valid DOCX assets for notfallpass', () => {
@@ -199,12 +175,7 @@ describe('parseManifest', () => {
         mapping: DOCX_MAPPING_PATH,
       },
     };
-    expect(() =>
-      parseManifest(
-        invalidTemplatesPayload as unknown as FormpackManifestPayload,
-        TEST_FORMPACK_ID,
-      ),
-    ).toThrow(new FormpackLoaderError('invalid', DOCX_ASSETS_ERROR_MESSAGE));
+    expect(() => parseManifest(invalidTemplatesPayload, TEST_FORMPACK_ID)).toThrow(new FormpackLoaderError('invalid', DOCX_ASSETS_ERROR_MESSAGE));
 
     const invalidMappingPayload = {
       ...validPayload,
@@ -214,12 +185,7 @@ describe('parseManifest', () => {
         mapping: 123,
       },
     };
-    expect(() =>
-      parseManifest(
-        invalidMappingPayload as unknown as FormpackManifestPayload,
-        TEST_FORMPACK_ID,
-      ),
-    ).toThrow(new FormpackLoaderError('invalid', DOCX_ASSETS_ERROR_MESSAGE));
+    expect(() => parseManifest(invalidMappingPayload, TEST_FORMPACK_ID)).toThrow(new FormpackLoaderError('invalid', DOCX_ASSETS_ERROR_MESSAGE));
   });
 
   it('accepts a DOCX manifest with only an a4 template', () => {
