@@ -45,6 +45,15 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           (cd app && npm ci --ignore-scripts --no-audit --no-fund)
+      - name: Check security versions
+        run: |
+          node <<'NODE'
+          const l=require('./app/package-lock.json');
+          const versions=(name)=>Object.entries(l.packages).filter(([k])=>k.endsWith('/node_modules/'+name)||k==='node_modules/'+name).map(([k,v])=>[k,v.version]);
+          const below=(v,min)=>{const a=v.split('.').map(Number),b=min.split('.').map(Number);return a[0]<b[0]||(a[0]===b[0]&&(a[1]<b[1]||(a[1]===b[1]&&a[2]<b[2])))};
+          for(const [name,min] of [['glob','15.0.14'],['js-yaml','4.3.3'],['ws','8.23.4']]) for(const [k,v] of versions(name)){console.log(k,v);if(below(v,min))throw Error(k+' remains vulnerable: '+v)}
+          for(const [k,v] of versions('minimatch')){console.log(k,v);if(Number(v.split('.')[0])>=7&&below(v,'11.0.25'))throw Error(k+' remains vulnerable: '+v)}
+          NODE
       - name: Format migration tests
         working-directory: app
         run: ./node_modules/.bin/prettier --write tests/unit/formpackLoader.test.ts tests/unit/useAccessibleDialog.test.tsx
@@ -64,3 +73,20 @@ jobs:
         run: |
           npm run build
           npm run check:bundle-size
+      - name: Generate compatible workspace SBOM
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56
+        with:
+          path: .
+          format: cyclonedx-json@1.6
+          output-file: sbom.workspace.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Check SBOM schema
+        run: node -e 'const b=require("./sbom.workspace.cdx.json");if(b.specVersion!=="1.6"||!b.components?.length)throw Error("Invalid CycloneDX SBOM");console.log(b.specVersion,b.components.length)'
+      - name: Grype scan (workspace SBOM)
+        uses: anchore/scan-action@e1165082ffb1fe366ebaf02d8526e7c4989ea9d2
+        with:
+          sbom: sbom.workspace.cdx.json
+          output-format: json
+          output-file: grype-workspace.json
+          fail-build: false

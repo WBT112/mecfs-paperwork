@@ -304,9 +304,7 @@ describe('useAccessibleDialog', () => {
 
   it('uses the first element when the last focusable lookup fails', async () => {
     const onClose = vi.fn();
-    const { getByTestId } = render(
-      <DialogHarness isOpen onClose={onClose} />,
-    );
+    const { getByTestId } = render(<DialogHarness isOpen onClose={onClose} />);
     await flushOpenTimer();
 
     const first = getByTestId('first');
@@ -315,13 +313,14 @@ describe('useAccessibleDialog', () => {
     // Only simulate the app's lookup; jsdom also relies on Array.at for focus.
     const originalAt: (this: unknown[], index: number) => unknown =
       Array.prototype.at;
-    const atSpy = vi.spyOn(Array.prototype, 'at').mockImplementation(
-      function (this: unknown[], index: number) {
-        return index === -1 && this[0] === first
-          ? undefined
-          : originalAt.call(this, index);
-      },
-    );
+    const atSpy = vi.spyOn(Array.prototype, 'at').mockImplementation(function (
+      this: unknown[],
+      index: number,
+    ) {
+      return index === -1 && this[0] === first
+        ? undefined
+        : originalAt.call(this, index);
+    });
 
     try {
       const shiftTabEvent = dispatchKey('Tab', true);
