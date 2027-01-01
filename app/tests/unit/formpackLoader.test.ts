@@ -149,7 +149,9 @@ describe('parseManifest', () => {
       exports: ['docx'],
       docx: { templates: { a4: 123 }, mapping: DOCX_MAPPING_PATH },
     };
-    expect(() => parseManifest(payload, TEST_FORMPACK_ID)).toThrow(new FormpackLoaderError('invalid', DOCX_ASSETS_ERROR_MESSAGE));
+    expect(() => parseManifest(payload, TEST_FORMPACK_ID)).toThrow(
+      new FormpackLoaderError('invalid', DOCX_ASSETS_ERROR_MESSAGE),
+    );
   });
 
   it('accepts valid DOCX assets for notfallpass', () => {
@@ -175,7 +177,9 @@ describe('parseManifest', () => {
         mapping: DOCX_MAPPING_PATH,
       },
     };
-    expect(() => parseManifest(invalidTemplatesPayload, TEST_FORMPACK_ID)).toThrow(new FormpackLoaderError('invalid', DOCX_ASSETS_ERROR_MESSAGE));
+    expect(() =>
+      parseManifest(invalidTemplatesPayload, TEST_FORMPACK_ID),
+    ).toThrow(new FormpackLoaderError('invalid', DOCX_ASSETS_ERROR_MESSAGE));
 
     const invalidMappingPayload = {
       ...validPayload,
@@ -185,7 +189,9 @@ describe('parseManifest', () => {
         mapping: 123,
       },
     };
-    expect(() => parseManifest(invalidMappingPayload, TEST_FORMPACK_ID)).toThrow(new FormpackLoaderError('invalid', DOCX_ASSETS_ERROR_MESSAGE));
+    expect(() =>
+      parseManifest(invalidMappingPayload, TEST_FORMPACK_ID),
+    ).toThrow(new FormpackLoaderError('invalid', DOCX_ASSETS_ERROR_MESSAGE));
   });
 
   it('accepts a DOCX manifest with only an a4 template', () => {
