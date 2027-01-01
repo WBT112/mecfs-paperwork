@@ -22,7 +22,7 @@ jobs:
           set -euo pipefail
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           (cd app && npm install --package-lock-only --ignore-scripts --no-audit --no-fund)
-          node -e 'for(const p of ["package-lock.json","app/package-lock.json"]){const l=require("./"+p);const v=l.packages["node_modules/vite"].version;if(!/^8\\.4\\.([6-9]|[1-9][0-9]+)$/.test(v)&&!/^8\\.([5-9]|[1-9][0-9]+)\\./.test(v))throw Error(p+" Vite downgrade: "+v);console.log(p+" Vite "+v)}'
+          node -e 'for(const p of ["package-lock.json","app/package-lock.json"]){const v=require("./"+p).packages["node_modules/vite"].version;const [major,minor,patch]=v.split(".").map(Number);if(major!==8||minor<4||(minor===4&&patch<6)||!Number.isInteger(patch))throw Error(p+" Vite downgrade: "+v);console.log(p+" Vite "+v)}'
       - name: Emit exact package-lock changes for review
         shell: bash
         run: |
